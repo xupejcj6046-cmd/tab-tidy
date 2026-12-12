@@ -67,6 +67,10 @@ node test/e2e.mjs     # 端對端測試
 
 端對端測試會開一個獨立的 Edge（暫存設定檔，跟你平常的瀏覽器完全分開），載入這個擴充、自己建視窗和分頁，所有網址都被攔下來不連外網。需要另外裝好 [Playwright](https://playwright.dev/)，並把環境變數 `PLAYWRIGHT_DIR` 設成放著 `playwright` 套件的 `node_modules` 資料夾（或直接在本資料夾 `npm install playwright`）。截圖預設放系統暫存資料夾，想留著看就設 `SHOTS_DIR`。
 
+## 贊助
+
+覺得好用的話，可以到 [Ko-fi 請我喝杯咖啡](https://ko-fi.com/azucatcom)。不贊助也能使用全部功能。
+
 ## 授權
 
 [MIT](LICENSE)。程式都是自己寫的，沒有使用其他專案的程式碼。
