@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>分頁整理</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1>分頁整理</h1>
+  <a id="openOptions" href="#">設定</a>
+</header>
+
+<section>
+  <h2>合併視窗</h2>
+  <p class="hint" id="mergeInfo">讀取中…</p>
+  <label class="check"><input type="checkbox" id="skipTest" checked> 不搬自動化測試群組（避免打斷正在跑的測試）</label>
+  <button id="merge">合併到這個視窗</button>
+</section>
+
+<section>
+  <h2>自動分類</h2>
+  <p class="hint">只整理這個視窗裡沒進群組、沒釘選的分頁，已經在群組裡的不動。</p>
+  <button id="classify">自動分類</button>
+  <h3>重複的分頁</h3>
+  <div id="dupes"></div>
+</section>
+
+<section>
+  <h2>整理自動化測試群組</h2>
+  <p class="hint" id="testHint">名稱像 Claude、MCP、Playwright 的群組（用 AI 或自動化工具開分頁時留下的）。最近有動過的預設不勾。</p>
+  <div id="testGroups"></div>
+  <button id="closeTest">關閉勾選的</button>
+</section>
+
+<p id="status" role="status"></p>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+:root {
+  --text: #222;
+  --muted: #666;
+  --line: #d6d6d6;
+  --bg: #fff;
+  --soft: #f4f4f4;
+  --accent: #2c4f8a;
+  --warn: #9a3412;
+}
+* { box-sizing: border-box; }
+body {
+  width: 360px;
+  margin: 0;
+  padding: 10px 12px 12px;
+  font: 13px/1.5 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+h1 { font-size: 15px; margin: 0; }
+h2 { font-size: 13px; margin: 0 0 4px; }
+h3 { font-size: 12px; margin: 10px 0 4px; color: var(--muted); font-weight: normal; }
+a { color: var(--accent); }
+section { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hint { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+.check { display: block; margin-bottom: 6px; font-size: 12px; }
+button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: var(--soft);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #e8e8e8; }
+button:disabled { color: #aaa; border-color: #ccc; cursor: default; }
+button.small { padding: 1px 8px; font-size: 12px; }
+ul.list { list-style: none; margin: 0 0 6px; padding: 0; max-height: 180px; overflow-y: auto; }
+ul.list li { display: flex; gap: 6px; align-items: flex-start; padding: 4px 0; border-top: 1px solid #eee; }
+ul.list li:first-child { border-top: 0; }
+.grow { flex: 1; min-width: 0; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { color: var(--muted); font-size: 12px; }
+.recent { color: var(--warn); }
+.empty { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: 1px; }
+#status { margin: 8px 0 0; min-height: 1.5em; }

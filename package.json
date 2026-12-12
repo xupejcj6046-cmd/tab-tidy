@@ -1,0 +1,10 @@
+{
+  "name": "tab-tidy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/rules.test.js"
+  },
+  "license": "MIT",
+  "description": "分頁整理：Chrome 擴充，合併視窗、依網站自動分類、關重複分頁、整理自動化測試群組"
+}

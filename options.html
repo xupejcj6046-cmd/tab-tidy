@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>分頁整理 設定</title>
+<link rel="stylesheet" href="popup.css">
+<style>
+  body { width: auto; max-width: 640px; margin: 0 auto; padding: 16px; }
+  textarea { width: 100%; font: 13px/1.5 Consolas, "Microsoft JhengHei", monospace; border: 1px solid #999; border-radius: 3px; padding: 6px; }
+  #rules { height: 420px; }
+  #keywords { height: 110px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<header><h1>分頁整理 設定</h1></header>
+
+<section>
+  <h2>分類規則</h2>
+  <p class="hint">一行一條，寫成「網域 = 群組名稱」。子網域也算；同一個網址對到好幾條時，用寫得最長（最精確）的那條。# 開頭是註解。</p>
+  <textarea id="rules" spellcheck="false"></textarea>
+</section>
+
+<section>
+  <h2>自動化測試群組關鍵字</h2>
+  <p class="hint">分頁群組名稱含這些字（不分大小寫）就會出現在「整理自動化測試群組」，合併時也可以選擇不搬。一行一個。</p>
+  <textarea id="keywords" spellcheck="false"></textarea>
+  <p class="hint" style="margin-top:8px">幾分鐘內有動過的測試群組算「正在用」，預設不勾：
+    <input id="recentMinutes" type="number" min="0" max="1440" step="1" style="width:5em"> 分鐘</p>
+</section>
+
+<div class="row">
+  <button id="save">儲存</button>
+  <button id="reset">還原預設</button>
+  <span id="status" role="status"></span>
+</div>
+<script type="module" src="options.js"></script>
+</body>
+</html>
