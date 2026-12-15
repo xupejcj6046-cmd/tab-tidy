@@ -71,8 +71,6 @@ node test/e2e.mjs     # 端對端測試
 
 覺得好用的話，可以到 [Ko-fi 請我喝杯咖啡](https://ko-fi.com/azucatcom)。不贊助也能使用全部功能。
 
-台灣用戶也可以用[綠界贊助](https://p.ecpay.com.tw/12F3153)（信用卡／超商代碼／ATM）。
-
 ## 授權
 
 [MIT](LICENSE)。程式都是自己寫的，沒有使用其他專案的程式碼。
