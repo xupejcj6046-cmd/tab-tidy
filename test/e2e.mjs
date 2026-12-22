@@ -4,7 +4,7 @@
 // 用法：node test/e2e.mjs（HEADED=1 會顯示視窗）
 
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -253,6 +253,77 @@ try {
     return titles;
   });
   check('自訂規則 example.net = 新聞 生效', custom.length === 2 && custom.every((t) => t === '新聞'), JSON.stringify(custom));
+
+  // ---------- 查新版 ----------
+  // 背景開機時自己查過一次：外網全擋，應該記成查不到、圖示沒有標記
+  await opt.bringToFront();
+  await opt.waitForFunction(async () => (await chrome.storage.local.get('updateCheck')).updateCheck?.lastError, null, { timeout: 15000 });
+  const boot = await opt.evaluate(async () => ({
+    state: (await chrome.storage.local.get('updateCheck')).updateCheck,
+    badge: await chrome.action.getBadgeText({}),
+  }));
+  check('開機自動查一次，連不上就記原因、不加標記', boot.state.lastCheck > 0 && boot.state.latestTag === null && boot.badge === '', JSON.stringify(boot));
+
+  // 假的 GitHub：回比目前新的版本
+  let apiCalls = 0;
+  let ghReply = { status: 200, body: { tag_name: 'v9.9.9', html_url: 'https://evil.example/' } };
+  await ctx.route('https://api.github.com/**', (route) => {
+    apiCalls++;
+    route.fulfill({ status: ghReply.status, contentType: 'application/json', body: JSON.stringify(ghReply.body) });
+  });
+  await opt.reload();
+  await opt.waitForSelector('#updateNow');
+  check('設定頁預設開著查新版', await opt.isChecked('#updateEnabled'));
+  await opt.click('#updateNow');
+  await opt.waitForFunction(() => document.getElementById('updateInfo').textContent.includes('有新版 9.9.9'));
+  const link = await opt.getAttribute('#updateInfo a', 'href');
+  check('設定頁顯示新版號和下載頁', link === 'https://github.com/xupejcj6046-cmd/tab-tidy/releases/tag/v9.9.9', link);
+  check('現在檢查只連一次 GitHub', apiCalls === 1, String(apiCalls));
+  const badgeOf = () => opt.evaluate(async () => ({ text: await chrome.action.getBadgeText({}), title: await chrome.action.getTitle({}) }));
+  await opt.waitForFunction(async () => (await chrome.action.getBadgeText({})) === '新', null, { timeout: 5000 }).catch(() => {});
+  let badge = await badgeOf();
+  check('圖示加「新」、提示寫新版號', badge.text === '新' && badge.title.includes('9.9.9'), JSON.stringify(badge));
+  await opt.screenshot({ path: path.join(SHOTS, '07-設定頁有新版.png') });
+
+  await page.bringToFront();
+  await page.reload();
+  await page.waitForSelector('#updateNote:not([hidden])');
+  check('面板最上面說有新版', (await page.textContent('#updateNote')).includes('有新版 9.9.9'));
+  await page.screenshot({ path: path.join(SHOTS, '08-面板有新版.png'), fullPage: true });
+
+  // 關掉查新版：標記和面板提示都收起來
+  await opt.bringToFront();
+  await opt.uncheck('#updateEnabled');
+  await opt.waitForFunction(async () => (await chrome.action.getBadgeText({})) === '', null, { timeout: 5000 }).catch(() => {});
+  badge = await badgeOf();
+  check('關掉後圖示標記消失', badge.text === '', JSON.stringify(badge));
+  const offInfo = await opt.textContent('#updateInfo');
+  check('關掉後設定頁不再顯示新版', !offInfo.includes('有新版') && offInfo.includes('已關閉'), offInfo);
+  check('關掉後「現在檢查」不能按', await opt.isDisabled('#updateNow'));
+  await page.bringToFront();
+  await page.reload();
+  check('關掉後面板不提示', await page.isHidden('#updateNote'));
+  await opt.bringToFront();
+  await opt.check('#updateEnabled');
+  // 背景查到新結果時，開著的設定頁不用重新整理就會更新
+  await page.evaluate(() => chrome.storage.local.set({ updateCheck: { lastCheck: Date.now(), startedAt: Date.now(), pending: false, latestTag: 'v8.8.8', lastError: null } }));
+  const live = await opt.waitForFunction(() => document.getElementById('updateInfo').textContent.includes('有新版 8.8.8'), null, { timeout: 5000 }).then(() => true, () => false);
+  check('設定頁開著時，查到新版會自己更新', live);
+
+  // 沒新版、HTTP 錯誤、怪版本號
+  for (const [name, r, want] of [
+    ['同一版', { status: 200, body: { tag_name: 'v' + JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version } }, '已經是最新版'],
+    ['GitHub 限流', { status: 403, body: { message: 'API rate limit exceeded' } }, 'HTTP 403'],
+    ['怪版本號', { status: 200, body: { tag_name: 'nightly-2026' } }, '看不懂'],
+  ]) {
+    ghReply = r;
+    await opt.click('#updateNow');
+    await opt.waitForFunction(() => !document.getElementById('updateNow').disabled);
+    const info = await opt.textContent('#updateInfo');
+    check(`現在檢查：${name}`, info.includes(want), info);
+  }
+  badge = await badgeOf();
+  check('查不到時沿用上次結果（同一版，沒標記）', badge.text === '', JSON.stringify(badge));
 } catch (e) {
   fail++;
   console.log('測試中斷：' + (e?.stack || e));

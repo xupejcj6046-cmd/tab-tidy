@@ -2,9 +2,9 @@
 
 **Chrome 擴充：一鍵合併視窗、依網站自動分類分頁、關掉重複分頁，還能清掉自動化工具留下的一堆分頁群組。**
 
-視窗開太多、分頁亂成一團時，點工具列的圖示就能整理。所有處理都在你的瀏覽器裡完成：只要「分頁、分頁群組、儲存設定」三個權限，不讀網頁內容、不連網、沒有任何網站權限。介面是繁體中文。
+視窗開太多、分頁亂成一團時，點工具列的圖示就能整理。所有處理都在你的瀏覽器裡完成：只要「分頁、分頁群組、儲存設定」三個權限，加上查新版用的 `api.github.com`；不讀網頁內容，唯一會連的網站是 GitHub，每天自動查一次有沒有新版（設定頁可以關）。介面是繁體中文。
 
-*A Chrome extension (Manifest V3) that merges windows (keeping tab groups), auto-groups tabs by site, closes duplicate tabs, and cleans up tab groups left behind by automation tools such as Claude or Playwright. Uses only the `tabs`, `tabGroups` and `storage` permissions; no network access. UI in Traditional Chinese.*
+*A Chrome extension (Manifest V3) that merges windows (keeping tab groups), auto-groups tabs by site, closes duplicate tabs, and cleans up tab groups left behind by automation tools such as Claude or Playwright. Uses only the `tabs`, `tabGroups` and `storage` permissions, plus `api.github.com` to check for a new release once a day (can be turned off). UI in Traditional Chinese.*
 
 ## 功能
 
@@ -31,6 +31,7 @@
 - 分類規則：一行一條「網域 = 群組名稱」，例如 `example.com = 影音`。子網域也算；同一個網址對到好幾條時用最長的那條。
 - 自動化測試群組的關鍵字、「幾分鐘內有動過算正在用」。
 - 「還原預設」可以把三樣都改回來。
+- 新版：每天查一次有沒有新版（預設開），有新版時工具列圖示會出現紅色的「新」，面板最上面和這裡會附下載頁；也可以按「現在檢查」。
 
 ## 安裝（約 1 分鐘，不用上架商店）
 
@@ -45,7 +46,8 @@ Chrome 偶爾會提醒「開發人員模式的擴充功能」，這是商店外�
 
 ## 隱私
 
-- 不蒐集、不上傳任何資料，沒有任何網路請求。
+- 不蒐集、不上傳任何資料。
+- 會連 GitHub 查新版：每天最多一次，問 `api.github.com` 這個倉庫最新的 Release 版本號，不帶 cookie、不送任何分頁或設定資料（GitHub 會看到一般連線都有的 IP 位址）。有新版只在圖示加「新」、在面板和設定頁附下載頁，不會自動下載或安裝。設定頁「新版」可以關掉。
 - 不讀分頁內容；只讀分頁的網址、標題、群組名稱，用來分類和判斷重複。
 - 設定存在瀏覽器的本機儲存空間，只有你自己看得到。
 

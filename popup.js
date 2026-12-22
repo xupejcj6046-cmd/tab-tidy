@@ -1,4 +1,5 @@
 import { loadSettings, classify, colorFor, isTestGroup, formatAgo, OTHER } from './lib/rules.js';
+import { newerRelease, STATE_KEY, ENABLED_KEY } from './lib/update.js';
 
 const $ = (id) => document.getElementById(id);
 const GROUP_DOT = {
@@ -314,7 +315,23 @@ async function refresh() {
   for (const b of [$('classify')]) b.disabled = false;
 }
 
+// 背景查到新版時，面板最上面說一聲，附下載頁
+async function renderUpdateNote() {
+  const got = await chrome.storage.local.get([STATE_KEY, ENABLED_KEY]);
+  const next = got[ENABLED_KEY] === false ? null
+    : newerRelease(got[STATE_KEY], chrome.runtime.getManifest().version);
+  const note = $('updateNote');
+  note.hidden = !next;
+  if (!next) return;
+  note.replaceChildren(`有新版 ${next.version}　`, el('a', { href: next.url, target: '_blank', rel: 'noopener', textContent: '下載頁' }));
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (STATE_KEY in changes || ENABLED_KEY in changes)) renderUpdateNote().catch(() => {});
+});
+
 async function init() {
+  renderUpdateNote().catch(() => {});
   settings = await loadSettings();
   curWin = await chrome.windows.getCurrent();
   $('testHint').textContent = `名稱像 Claude、MCP、Playwright 的群組。${settings.recentMinutes} 分鐘內有動過的預設不勾，避免關到正在跑的測試。`;

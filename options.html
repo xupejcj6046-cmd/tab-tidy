@@ -29,6 +29,13 @@
     <input id="recentMinutes" type="number" min="0" max="1440" step="1" style="width:5em"> 分鐘</p>
 </section>
 
+<section>
+  <h2>新版</h2>
+  <label class="check"><input type="checkbox" id="updateEnabled"> 每天查一次有沒有新版（會連 GitHub，只提示、不自動更新）</label>
+  <p class="hint" id="updateInfo"></p>
+  <div class="row"><button id="updateNow" type="button">現在檢查</button></div>
+</section>
+
 <div class="row">
   <button id="save">儲存</button>
   <button id="reset">還原預設</button>
